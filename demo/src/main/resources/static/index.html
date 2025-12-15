@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dungeon Escape Game</title>
+
+<style>
+body {
+    font-family: Arial;
+    background-color: #121212;
+    color: #00ff90;
+    padding: 20px;
+}
+#console {
+    background:#000;
+    border:2px solid #00ff90;
+    padding:10px;
+    height:350px;
+    overflow-y:auto;
+    white-space:pre-wrap;
+}
+button {
+    padding:10px 20px;
+    margin:5px;
+    background:#00eaff;
+    border:none;
+    font-weight:bold;
+}
+.stats {
+    margin-top:10px;
+    padding:10px;
+    background:#1a1a1a;
+    width:250px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏰 Dungeon Escape Game</h1>
+
+<button onclick="startGame()">Start Game</button>
+<button onclick="playTurn()">Next Room</button>
+
+<div class="stats">
+<b>Health:</b> <span id="health">100</span><br>
+<b>Score:</b> <span id="score">0</span>
+</div>
+
+<br>
+<div id="console">Game output will appear here...</div>
+
+<script>
+const BASE_URL = "http://localhost:8080/game";
+const consoleBox = document.getElementById("console");
+
+function write(text) {
+    if (!text) return;
+    consoleBox.innerText += "\n" + text;
+    consoleBox.scrollTop = consoleBox.scrollHeight;
+}
+
+function startGame() {
+    let name = prompt("Enter your name:");
+    if (!name) name = "Player";
+
+    fetch(`${BASE_URL}/start?name=${name}`, { method: "POST" })
+        .then(res => res.text())
+        .then(msg => {
+            consoleBox.innerText = "";
+            write(msg);
+            document.getElementById("health").innerText = 100;
+            document.getElementById("score").innerText = 0;
+        });
+}
+
+function playTurn() {
+    fetch(`${BASE_URL}/play`)
+        .then(res => res.json())
+        .then(data => {
+            write(data.message);
+            document.getElementById("health").innerText = data.health;
+            document.getElementById("score").innerText = data.score;
+
+            if (data.puzzle) {
+                let ans = prompt("Puzzle:\n" + data.message);
+                if (ans && ans.trim() !== "") {
+                    solvePuzzle(ans);
+                }
+            }
+
+            if (data.gameOver) {
+                alert("Game Over!");
+            }
+        });
+}
+
+function solvePuzzle(answer) {
+    fetch(`${BASE_URL}/solve?answer=${answer}`, { method: "POST" })
+        .then(res => res.json())
+        .then(data => {
+            write(data.message);
+            document.getElementById("health").innerText = data.health;
+            document.getElementById("score").innerText = data.score;
+        });
+}
+</script>
+
+</body>
+</html>
+
+ 
